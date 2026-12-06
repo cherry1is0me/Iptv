@@ -1,0 +1,34 @@
+#EXTM3U
+
+#EXTINF:-1 tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Atv_logo_2010.svg/1280px-Atv_logo_2010.svg.png?utm_source=tr.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="Ulusal", 📺 ATV
+https://trkvz.daioncdn.net/atv/atv_1080p.m3u8?e=1796604445&st=2D5NBQZ0STSlC1ic6Wo1VA&sid=8z9rrs517k2a&app=d1ce2d40-5256-4550-b02e-e73c185a314e&ce=3
+
+#EXTINF:-1 tvg-logo="https://images.seeklogo.com/logo-png/26/2/trt-1-logo-png_seeklogo-260967.png" group-title="Ulusal", 📺 TRT 1
+https://trt.daioncdn.net/trt-1/master.m3u8?app=web&ppid=a0aac2baef14f9215120e8e81787b312&dfp_paln=AQzzBGQEh2bSxF0ooL-mJvNL7Ubsf0Wex9vdmXmztkr5Eq1WnIyuaWi1Q-mRgzxK6yUBwdoyuSSO_K_f2DmwHEmXvMRjsc7L8cxafq6UswtQVzrQ2QqnQvcURiVSgbY9Or2ZFX9YC-Nl0eCXqntGvsKA_OOczKraE6rSlB-QO1rtjRrBbEBJGdUiyJSjN9d0rQdO63XQ8hccPUsFmyN3XKUEKWmaz5lZc4mInUWsALG9ShHrp_uCjCHE3upEIpJZAvF8kZIyDFWHgUlOYNxKkJM1pxftAku2nSC3jSfAgWjcBsFmcnByp1oCpsCY5v58-Gwn_Bdbi3T4cLtiS2OpUxh9DqtVVLdT-3ZNwT1DmFqmqKRnu84ZuWCneayeMfQ-_nOLNNqEd0HtQhT49WQ-HqyVk1p87BLZv9VPmz1RxfUIX-YqOr2hzQKJlEOsLMzJsl20LMf2aUVPDU0Sf8mbM6J5lkS9x3QMga96vms6uipWyk6sL4-CwbMAG0j4YI9DMrou-i7J2RPhmwtXJ9dwBOzOmK-IGDjkiMNBRR4IrUVnO9ys5obgDvxOos6HMUUue9TSUe_3y8tSatMQMoTntef9aKzJ2xU9Jd2ef9kNABGrC0iJS-XKpKJiMt6buoGBCrctkrHpYvYegsrtw4r8P7bqDEbtnsBHqdQ8kp0YS0jFRKWf-tTSgQenGM3tG7aPAlgW7k6eQ06KT-ScG3m7cFQ7Y-tINRv1nVt7QjlCl0Dy-5ywj2QiQ291pOwNLtq5TXnpNIi020FirHd7N9gJtdTo6CJRFlQgv3t1MYAhjsZgd40AVSGqgiqeFl2orYW6oYvUh-9y56PNbpP-Wiwhcch0M-6fqkJvOhM2V5qzqRTqvx9X41Em-GxKg1R0wBsk8a-08Kq-qKajOUXWDvbde4HdyTRPq8OlZkgvQVRwmf_XTQiRD30lSVzhlmatltssIA95jPBlEkTx_-znlp3ZoJZosKL9o8Slsn86AuV7U-v0-8SHHdEzpLm5SPZoMIaI5eSZEXfRbXkqtQAwVbST63Pf4LP-GZSHgjPSoV_ET5d2zU9cB2dbCO2h2Ljr6YdCESBhjNjPxIHSSKoEkCn78Bw_HuH42SiYyehUAwU33LcM5ImLdoyCWe02rTEINYC02aJMekx3MmJRHO-uTu1IBmYciJghZ-janbZ2Olzu-WnXHSQjphCAODqnkoWDh0Jj879O_oSngFUI_osKv6wwrRW6tHqx4h96mB2ws_ovsCNOWwRDa0cGA1zC12o0HhW3-HqgBU7mXGu7JoC0zH-c8xxOhO8TN-lokSGBxIG0BnW4Ptz42bHHtqWgv5VLxQckbM2KiaV1YPi7ujXGETSFgNtTo2hBCPXQpAhQZm0bVTGcVg5Vwn2y5wvi3SQcQry3rO8Fjmdxi-MIchJhxZQTgdwdB3qJPlRK0WpSTnwjrmMmicVNha9LsatACJM6uRqft0rn6JCgJ1VGG8ZrjqjAU_U8Z9AmCWcbboUYSroJENd6R8p8_M6PS5dYbrY8jD-sR2PaMu5g0N8K69J8OEzmJaeo9i8d9euqpdX9qqdBT_64NUccPCRRSsplFkEXayouAJh_esbSgTu7MQyfiq_CZ1Xd77RlDk-OvaWJbEYtSBEwqgysIe9B-NN-n6cZosaxBWMsGGoF65zFS_50BnJU_h4cySPoEEb1
+
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/tr/archive/4/4e/20240406161353%21Kanal_D.png" group-title="Ulusal", 📺 Kanal D
+https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3&ppid=a0aac2baef14f9215120e8e81787b312
+
+#EXTINF:-1 tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Show_TV_logo.svg/1280px-Show_TV_logo.svg.png?utm_source=tr.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="Ulusal", 📺 Show TV
+https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&st=RBzhSuGauna0OGld-DJUVA&e=1664766175&tv=1&ppid=a0aac2baef14f9215120e8e81787b312
+
+#EXTINF:-1 tvg-logo="https://images.seeklogo.com/logo-png/30/2/star-tv-logo-png_seeklogo-309642.png" group-title="Ulusal", ⭐ Star TV
+https://dogus.daioncdn.net/startv/startv.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ppid=a0aac2baef14f9215120e8e81787b312
+
+#EXTINF:-1 tvg-logo="https://images.seeklogo.com/logo-png/51/2/now-tv-turkey-logo-png_seeklogo-519520.png" group-title="Ulusal", 📺 NOW
+https://nowtv-live-ad.ercdn.net/nowtv/playlist.m3u8?st=ctbYwFnnsHx-a-1bG1QkEw&e=1796573589
+
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/tr/6/68/Tv8_Yeni_Logo.png?utm_source=tr.wikipedia.org&utm_campaign=index&utm_content=original" group-title="Ulusal", 📺 TV8
+https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3&ppid=a0aac2baef14f9215120e8e81787b312
+
+#EXTINF:-1 tvg-logo="https://turkey.mom-rsf.org/uploads/tx_lfrogmom/media/241-101_import.png" group-title="Ulusal", 📺 Kanal 7
+https://kanal7.daioncdn.net/kanal7/kanal7.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3&ppid=a0aac2baef14f9215120e8e81787b312
+
+#EXTINF:-1 tvg-logo="https://images.seeklogo.com/logo-png/36/2/bein-sports-logo-png_seeklogo-367812.png" group-title="Ulusal", 📺 beIN Sports
+https://css.d6e1ess9e06542.help//b2/tracks-v1a1/mono.m3u8
+
+#EXTINF:-1 tvg-id="KANAL167HD" tvg-name="KANAL 167 HD" tvg-logo="https://i.ibb.co/27HWSXbB/Gemini-Generated-mage-x0lv91x0lv91x0lv.jpg" group-title="Dizi",KANAL 167 HD
+https://183.giatvcdn.com/giatvplayout7/giatv-212583/playlist.m3u8
+
+#EXTINF:-1 tvg-id="kanal987" tvg-name="Kanal 987" tvg-logo="https://i.ibb.co/Hpz0DM3T/channels4-profile.png" group-title="Dizi",Kanal 987
+https://183.giatvcdn.com/giatvplayout7/giatv-212589/playlist.m3u8

@@ -1,0 +1,1339 @@
+
+/* ==========================================================================
+   Base — true black, fixed 1920x1080 TV canvas.
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 1920px;
+    height: 1080px;
+    background: #000000;
+    color: #ffffff;
+    font-family: 'Samsung One', 'Noto Sans', Arial, sans-serif;
+    overflow: hidden;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+}
+
+button {
+    font-family: inherit;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   Focus — TV remote navigation
+   ========================================================================== */
+.focused {
+    outline: 3px solid #ffffff;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    transform: scale(1.06);
+    z-index: 2;
+}
+
+button:focus {
+    outline: 3px solid #ffffff;
+}
+
+.rail-icon.focused {
+    transform: scale(1.15);
+    outline: none;
+    box-shadow: none;
+    background: #1a1a1a;
+}
+
+.favorite-btn.focused,
+.favorite-btn:focus {
+    transform: scale(1.06);
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+/* ==========================================================================
+   Left icon rail
+   ========================================================================== */
+.icon-rail {
+    width: 110px;
+    height: 100%;
+    background: #000000;
+    border-right: 1px solid #161616;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 0;
+    flex-shrink: 0;
+}
+
+.rail-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c6c6c;
+    margin-bottom: 8px;
+    transition: color 0.15s, background 0.15s;
+}
+
+.rail-icon.active {
+    color: #ffffff;
+    background: #1a1a1a;
+}
+
+.rail-spacer {
+    flex: 1;
+}
+
+/* ==========================================================================
+   Main content area
+   ========================================================================== */
+.main-area {
+    flex: 1;
+    height: 100%;
+    position: relative;
+}
+
+.screen {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+#screen-grid {
+    overflow-y: auto;
+    padding-bottom: 48px;
+}
+
+#screen-categories,
+#screen-category-channels,
+#screen-settings {
+    overflow-y: auto;
+    padding: 56px 72px;
+}
+
+.page-title {
+    font-size: 40px;
+    font-weight: 600;
+    margin-bottom: 32px;
+}
+
+/* ==========================================================================
+   Hero banner
+   ========================================================================== */
+.hero {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    background: #0a0a0a;
+    overflow: hidden;
+}
+
+.hero-bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    opacity: 0.85;
+}
+
+.hero-gradient {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(90deg, #000 15%, rgba(0, 0, 0, 0.65) 45%,
+        rgba(0, 0, 0, 0.15) 75%),
+        linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 40%);
+}
+
+.hero-content {
+    position: absolute;
+    left: 72px;
+    bottom: 56px;
+    max-width: 900px;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: #e31c3d;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 5px 14px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.hero-title {
+    font-size: 48px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.hero-subtitle {
+    font-size: 22px;
+    color: #c7c7c7;
+}
+
+/* ==========================================================================
+   Rows
+   ========================================================================== */
+.row {
+    padding: 0 72px;
+    margin-top: 36px;
+}
+
+.row-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #e6e6e6;
+    margin-bottom: 16px;
+}
+
+.tile-row {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+.tile-row > * {
+    margin-right: 24px;
+    flex-shrink: 0;
+}
+
+.empty-hint {
+    font-size: 20px;
+    color: #5a5a5a;
+    padding: 20px 0;
+}
+
+/* ==========================================================================
+   Categories
+   ========================================================================== */
+.category-row-item {
+    box-sizing: border-box;
+    flex: 0 0 calc(50% - 12px);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    background: #0d0d0d;
+    border: 1px solid #1c1c1c;
+    border-radius: 10px;
+    padding: 18px 24px;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.category-row-item:nth-child(odd) {
+    margin-right: 24px;
+}
+
+.category-row-item:hover {
+    background: #131313;
+}
+
+.category-letter {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #1a1a1a;
+    color: #6c9fff;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 18px;
+}
+
+.category-label {
+    flex: 1;
+    font-size: 23px;
+    color: #e6e6e6;
+}
+
+.category-count {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: #5a5a5a;
+    margin-left: 12px;
+}
+
+/* ==========================================================================
+   Channel tiles
+   ========================================================================== */
+.channel-grid {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+#categoriesGrid {
+    display: block;
+}
+
+.category-section-header {
+    font-size: 20px;
+    font-weight: 600;
+    color: #8a8a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 28px 0 14px;
+}
+
+.category-section-header:first-child {
+    margin-top: 0;
+}
+
+.category-section-grid {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.channel-tile {
+    width: 260px;
+    margin-right: 24px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+}
+
+.tile-row .channel-tile {
+    width: 260px;
+    margin-bottom: 0;
+}
+
+.tile-thumb {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 56.25%;
+    background-color: #111111;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tile-fallback {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 600;
+    color: #4d4d4d;
+}
+
+.live-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: #e31c3d;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+}
+
+.fav-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    color: #ffd23f;
+    font-size: 20px;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+.tile-name {
+    font-size: 18px;
+    padding-top: 10px;
+    color: #d8d8d8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.loading-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-size: 26px;
+    color: #a8a8a8;
+}
+
+.spinner {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 18px;
+    border: 5px solid #1a1a1a;
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   Settings
+   ========================================================================== */
+.settings-hint {
+    font-size: 20px;
+    color: #6c6c6c;
+    margin-bottom: 32px;
+    margin-top: -20px;
+}
+
+.playlist-list {
+    max-width: 1300px;
+}
+
+.playlist-row-wrapper {
+    display: flex;
+    align-items: stretch;
+    margin-bottom: 16px;
+}
+
+.playlist-row {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-radius: 10px;
+    padding: 20px 24px;
+}
+
+.playlist-row.active {
+    border-color: #4d4d4d;
+}
+
+.playlist-checkbox {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    margin-right: 20px;
+    border: 2px solid #4d4d4d;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.playlist-checkbox.checked {
+    background: #1c5ea8;
+    border-color: #1c5ea8;
+}
+
+.playlist-row-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.playlist-name {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.playlist-url {
+    font-size: 16px;
+    color: #7a7a7a;
+    word-break: break-all;
+}
+
+.playlist-row.add-row {
+    color: #6c9fff;
+    font-size: 20px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.playlist-action-btn {
+    flex-shrink: 0;
+    width: 100px;
+    margin-left: 16px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-radius: 10px;
+    font-size: 18px;
+    color: #d8d8d8;
+}
+
+.playlist-action-btn.delete {
+    color: #ff6b6b;
+}
+
+/* ==========================================================================
+   Add / Edit Playlist
+   ========================================================================== */
+#screen-add {
+    padding: 72px 72px;
+    display: none;
+}
+
+#screen-add.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.add-playlist-panel {
+    width: 1300px;
+    max-width: 100%;
+}
+
+.add-playlist-panel h2 {
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.add-playlist-panel .hint {
+    font-size: 22px;
+    color: #8a8a8a;
+    margin-bottom: 28px;
+}
+
+.text-input-field {
+    font-size: 26px;
+    background: #0d0d0d;
+    border: 2px solid #262626;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 32px;
+    min-height: 72px;
+    word-break: break-all;
+    color: #6c9fff;
+}
+
+.text-input-field .cursor {
+    animation: blink 1s step-end infinite;
+    color: #ffffff;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+.onscreen-keyboard {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 32px;
+}
+
+.keyboard-row {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-bottom: 12px;
+}
+
+.key {
+    margin-right: 12px;
+    min-width: 68px;
+    height: 68px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-radius: 8px;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+}
+
+.key.wide {
+    min-width: 140px;
+    font-size: 18px;
+    padding: 0 16px;
+}
+
+.key.extra-wide {
+    min-width: 230px;
+    font-size: 18px;
+    padding: 0 16px;
+}
+
+.add-actions {
+    display: flex;
+}
+
+.add-actions > * {
+    margin-right: 20px;
+}
+
+.btn {
+    font-size: 24px;
+    padding: 16px 42px;
+    border-radius: 10px;
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    color: #d8d8d8;
+}
+
+.btn.primary {
+    background: #1c5ea8;
+    border-color: #1c5ea8;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Confirm dialog
+   ========================================================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal-box {
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 10px;
+    padding: 36px 42px;
+    max-width: 700px;
+    text-align: center;
+}
+
+.modal-box p {
+    font-size: 26px;
+    margin: 0 0 28px;
+    color: #d8d8d8;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.modal-actions > * {
+    margin: 0 10px;
+}
+
+/* ==========================================================================
+   Donate
+   ========================================================================== */
+#screen-donate {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#screen-donate.active {
+    display: flex;
+}
+
+.donate-panel {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 72px;
+    padding: 40px;
+}
+
+.donate-image {
+    max-width: 460px;
+    max-height: 860px;
+    width: auto;
+    height: auto;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+
+.donate-support-card {
+    width: 420px;
+    max-width: 100%;
+    text-align: center;
+}
+
+.donate-support-title {
+    font-size: 34px;
+    font-weight: 600;
+    margin-bottom: 28px;
+}
+
+.donate-qr {
+    width: 260px;
+    height: 260px;
+    margin: 0 auto 24px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donate-qr img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.donate-url {
+    font-size: 17px;
+    color: #7a7a7a;
+    word-break: break-all;
+    margin-bottom: 20px;
+}
+
+.donate-hint {
+    font-size: 18px;
+    color: #a8a8a8;
+    line-height: 1.5;
+}
+
+/* ==========================================================================
+   Player — remote-friendly overlay and favorite button
+   ========================================================================== */
+#screen-player {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    background: #000000;
+}
+
+#videoPlayer {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #000000;
+}
+
+.player-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 56px 72px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%,
+        rgba(0, 0, 0, 0) 30%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 2;
+}
+
+.player-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.now-playing {
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.channel-logo {
+    width: 68px;
+    height: 68px;
+    margin-right: 22px;
+    background-color: #0d0d0d;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    border-radius: 8px;
+}
+
+.now-playing-name {
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.now-playing-group {
+    font-size: 20px;
+    color: #8a8a8a;
+}
+
+.favorite-btn {
+    display: flex;
+    align-items: center;
+    font-size: 22px;
+    padding: 16px 28px;
+    border-radius: 999px;
+    background: #141414;
+    border: 2px solid #262626;
+    color: #d8d8d8;
+    flex-shrink: 0;
+    pointer-events: auto;
+    position: relative;
+    z-index: 3;
+}
+
+.favorite-btn.active {
+    border-color: #ffd23f;
+}
+
+.favorite-btn #favoriteIcon {
+    font-size: 26px;
+    margin-right: 10px;
+    color: #5a5a5a;
+}
+
+.favorite-btn.active #favoriteIcon {
+    color: #ffd23f;
+}
+
+.toast {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #141414;
+    border: 1px solid #262626;
+    padding: 16px 30px;
+    border-radius: 10px;
+    font-size: 22px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+
+/* Player controls */
+.player-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 45px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    z-index: 5;
+    pointer-events: auto;
+}
+
+.player-control {
+    color: white;
+    background: rgba(25, 25, 25, 0.95);
+    border: 2px solid #777;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.player-control:focus,
+.player-control.focused {
+    outline: 3px solid white;
+    transform: scale(1.06);
+}
+
+#videoPlayer {
+    pointer-events: auto;
+}
+
+
+/* Animated right-side channel panel */
+#channelPanel {
+    position: absolute;
+    z-index: 20;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(390px, 82vw);
+    padding: 25px 18px;
+    box-sizing: border-box;
+    background: rgba(12, 15, 20, 0.96);
+    border-left: 1px solid rgba(255,255,255,.15);
+    transform: translateX(105%);
+    transition: transform .28s ease;
+    overflow-y: auto;
+    color: white;
+    pointer-events: none;
+}
+
+#channelPanel.open {
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.channel-panel-header {
+    font-size: 22px;
+    font-weight: bold;
+    padding: 8px 10px 20px;
+    border-bottom: 1px solid #444;
+    margin-bottom: 12px;
+}
+
+.channel-panel-item {
+    display: block;
+    width: 100%;
+    padding: 15px 13px;
+    margin: 5px 0;
+    text-align: left;
+    color: white;
+    background: #20242b;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 17px;
+}
+
+.channel-panel-item.selected,
+.channel-panel-item:focus {
+    background: #383f4a;
+    border-color: #fff;
+    outline: none;
+}
+
+.channel-panel-item.current::after {
+    content: "  ? CANLI";
+    color: #ff4545;
+    font-size: 11px;
+}
+
+.channel-panel-footer {
+    padding: 18px 8px;
+    color: #bbb;
+    font-size: 12px;
+}
+
+/* TV CHANNEL PANEL */
+#screen-player { position: relative; overflow: hidden; }
+#channelSidePanel.tv-channel-panel {
+    position: absolute;
+    z-index: 100;
+    top: 0;
+    right: 0;
+    width: min(570px, 58vw);
+    height: 100%;
+    box-sizing: border-box;
+    padding: 30px 28px;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    background: rgba(15, 20, 32, .34);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    border-left: 1px solid rgba(255,255,255,.18);
+    box-shadow: -15px 0 50px rgba(0,0,0,.16);
+    transform: translateX(105%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .32s ease, opacity .25s ease, visibility .32s;
+}
+#channelSidePanel.tv-channel-panel.open {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+}
+.tv-panel-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(255,255,255,.18);
+}
+.tv-panel-label {
+    display: block;
+    color: #ff5555;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 7px;
+}
+.tv-panel-header h2 {
+    margin: 0;
+    color: white;
+    font-size: 29px;
+    font-weight: 750;
+}
+.tv-panel-help { color: rgba(255,255,255,.72); font-size: 11px; }
+.tv-channel-list {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 18px 5px 10px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.35) transparent;
+}
+.tv-channel-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 72px;
+    box-sizing: border-box;
+    gap: 14px;
+    margin: 0 0 8px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 13px;
+    background: rgba(255,255,255,.075);
+    color: white;
+    text-align: left;
+    cursor: pointer;
+}
+.tv-channel-item.selected {
+    background: rgba(220,38,38,.30);
+    border-color: rgba(255,105,105,.9);
+    box-shadow: inset 4px 0 #f04444;
+}
+.tv-channel-number {
+    width: 25px;
+    flex: 0 0 25px;
+    color: rgba(255,255,255,.65);
+    font-size: 12px;
+    text-align: center;
+}
+.tv-channel-logo {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    object-fit: contain;
+    padding: 5px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: rgba(255,255,255,.92);
+}
+.tv-channel-fallback {
+    display: none;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(255,255,255,.16);
+    color: white;
+    font-size: 19px;
+    font-weight: 800;
+}
+.tv-channel-info { min-width: 0; flex: 1; }
+.tv-channel-name {
+    display: block;
+    overflow: hidden;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tv-channel-group {
+    display: block;
+    margin-top: 5px;
+    color: rgba(255,255,255,.65);
+    font-size: 11px;
+}
+@media(max-width:700px) {
+    #channelSidePanel.tv-channel-panel { width: 92vw; padding: 22px 16px; }
+    .tv-panel-header h2 { font-size: 24px; }
+}
+
+
+/* TV kumandasi icin buyuk kanal satirlari */
+.tv-channel-list {
+    max-height: 420px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.tv-channel-list::-webkit-scrollbar {
+    display: none;
+}
+
+.tv-channel-item {
+    min-height: 76px;
+    height: 76px;
+    padding: 10px 18px;
+    gap: 16px;
+    box-sizing: border-box;
+}
+
+.tv-channel-logo,
+.tv-channel-fallback {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    object-fit: contain;
+}
+
+.tv-channel-number {
+    font-size: 19px;
+    min-width: 30px;
+}
+
+.tv-channel-name {
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.tv-channel-group {
+    font-size: 13px;
+}
+
+
+/* Tam alan kaplayan TV kanal paneli */
+.tv-channel-panel {
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.tv-panel-header {
+    flex: 0 0 auto;
+    padding: 28px 36px !important;
+}
+
+.tv-channel-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: none;
+}
+
+.tv-channel-list::-webkit-scrollbar {
+    display: none;
+}
+
+.tv-channel-item {
+    flex: 0 0 calc((100vh - 190px) / 5);
+    min-height: 90px;
+    height: auto;
+    max-height: 145px;
+    box-sizing: border-box;
+    padding: 12px 24px;
+}
+
+.tv-channel-logo,
+.tv-channel-fallback {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    object-fit: contain;
+}
+
+.tv-channel-name {
+    font-size: clamp(18px, 2vw, 25px);
+}
+
+.tv-channel-number {
+    font-size: 21px;
+}
+
+
+/* Toast her zaman oynaticinin ustunde gorunsun */
+#toast {
+    position: fixed !important;
+    z-index: 99999 !important;
+    top: 50% !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translate(-50%, 20px);
+    opacity: 0;
+    pointer-events: none;
+    font-size: 22px;
+    padding: 20px 34px;
+    text-align: center;
+}
+
+#toast.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+/* Kanal listesini tekrar gorunur yap */
+#channelSidePanel {
+    overflow: hidden !important;
+}
+
+#channelSideList {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: calc(100vh - 150px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 12px 28px 24px !important;
+    gap: 10px !important;
+}
+
+#channelSideList .tv-channel-item {
+    display: flex !important;
+    flex: 0 0 76px !important;
+    width: 100% !important;
+    min-height: 76px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+#screen-player #channelSidePanel.tv-channel-panel {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    transform: translateX(100%);
+    transition: transform .25s ease, opacity .25s ease;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden !important;
+    z-index: 1000 !important;
+    background: rgba(10, 13, 20, .94) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+#screen-player #channelSidePanel.tv-channel-panel.open {
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#screen-player #channelSidePanel .tv-panel-header {
+    flex: 0 0 auto !important;
+}
+
+#screen-player #channelSideList.tv-channel-list {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+#screen-player #channelSideList .tv-channel-item {
+    display: flex !important;
+    flex: 0 0 76px !important;
+    min-height: 76px !important;
+    height: 76px !important;
+    max-height: 76px !important;
+}
+#screen-player #channelSidePanel.tv-channel-panel {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    bottom: 0 !important;
+    width: 440px !important;
+    max-width: 48vw !important;
+    height: 100% !important;
+    padding: 28px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: rgba(10, 13, 20, .88) !important;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    transform: translateX(100%);
+    transition: transform .25s ease, opacity .25s ease;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden !important;
+}
+
+#screen-player #channelSidePanel.tv-channel-panel.open {
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#screen-player #channelSideList {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+}
+
+#screen-player #channelSideList .tv-channel-item {
+    flex: 0 0 82px !important;
+    height: 82px !important;
+    min-height: 82px !important;
+    max-height: 82px !important;
+}
