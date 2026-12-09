@@ -20,6 +20,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var IPTV_ORG_URL = 'https://iptv-org.github.io/iptv/index.country.m3u';
 
+    function getCorsProxyBase() {
+        var custom = '';
+        try { custom = localStorage.getItem('iptv_cors_proxy') || ''; } catch (e) {}
+        if (custom) return custom.replace(/\/+$/, '');
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            return window.location.origin + '/api/proxy?url=';
+        }
+        return '';
+    }
+
+    function toProxiedUrl(url) {
+        var base = getCorsProxyBase();
+        if (!base || !url || !/^https?:\/\//i.test(url)) return url;
+        if (url.indexOf('/api/proxy?url=') !== -1) return url;
+        return base + encodeURIComponent(url);
+    }
+
     // Custom D-pad keyboard (not the Tizen IME). Query-string characters
     // (?&=%) must sit on this always-visible punctuation row â€” IPTV playlist
     // URLs almost always look like .../get.php?username=...&password=...
@@ -427,14 +444,38 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function parsePlaylistResult(pl, text) {
+        var parsed = parseM3U(text);
+        if (!parsed.length) throw new Error('No channels found');
+        parsed.forEach(function (ch) { ch.playlistId = pl.id; ch.playlistName = pl.name; });
+        return parsed;
+    }
+
     function fetchPlaylistChannels(pl) {
+        if (window.location.protocol === 'file:' && pl.url === DEFAULT_PLAYLIST.url && window.DEFAULT_PLAYLIST_M3U) {
+            try {
+                return Promise.resolve(parsePlaylistResult(pl, window.DEFAULT_PLAYLIST_M3U));
+            } catch (e) {
+                return Promise.reject(e);
+            }
+        }
         return fetchWithTimeout(pl.url)
             .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+            .catch(function (err) {
+                if (pl.url === DEFAULT_PLAYLIST.url && window.DEFAULT_PLAYLIST_M3U) {
+                    return window.DEFAULT_PLAYLIST_M3U;
+                }
+                var proxied = toProxiedUrl(pl.url);
+                if (proxied && proxied !== pl.url) {
+                    return fetchWithTimeout(proxied).then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.text();
+                    });
+                }
+                throw err;
+            })
             .then(function (text) {
-                var parsed = parseM3U(text);
-                if (!parsed.length) throw new Error('No channels found');
-                parsed.forEach(function (ch) { ch.playlistId = pl.id; ch.playlistName = pl.name; });
-                return parsed;
+                return parsePlaylistResult(pl, text);
             });
     }
 
@@ -1029,38 +1070,61 @@ document.addEventListener('DOMContentLoaded', function () {
         updatePlayPauseButton();
 
         if (Hls.isSupported()) {
-            var hls = new Hls({
-                manifestLoadingMaxRetry: 2,
-                levelLoadingMaxRetry: 2,
-                fragLoadingMaxRetry: 2,
-                manifestLoadingTimeOut: 12000,
-                fragLoadingTimeOut: 20000
-            });
+            var triedProxy = false;
 
-            state.hls = hls;
-            hls.loadSource(ch.url);
-            hls.attachMedia(videoPlayer);
-
-            hls.on(Hls.Events.MANIFEST_PARSED, function () {
-                videoPlayer.play().then(updatePlayPauseButton).catch(function () {
-                    showToast('Yay?n? ba?latmak i?in Oynat butonuna bas?n');
-                });
-            });
-
-            hls.on(Hls.Events.ERROR, function (event, data) {
-                console.error('HLS error:', data);
-
-                if (!data.fatal) return;
-
+            function loadHlsStream(streamUrl) {
                 if (state.hls) {
                     state.hls.destroy();
                     state.hls = null;
                 }
 
-                videoPlayer.pause();
-                updatePlayPauseButton();
-                showToast('Yayın açılamadı. Başka bir kanal deneyin.');
-            });
+                var hls = new Hls({
+                    manifestLoadingMaxRetry: 2,
+                    levelLoadingMaxRetry: 2,
+                    fragLoadingMaxRetry: 2,
+                    manifestLoadingTimeOut: 12000,
+                    fragLoadingTimeOut: 20000
+                });
+
+                state.hls = hls;
+                hls.loadSource(streamUrl);
+                hls.attachMedia(videoPlayer);
+
+                hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                    videoPlayer.play().then(updatePlayPauseButton).catch(function () {
+                        showToast('Yayını başlatmak için Oynat butonuna basın');
+                    });
+                });
+
+                hls.on(Hls.Events.ERROR, function (event, data) {
+                    console.error('HLS error:', data);
+
+                    if (!data.fatal) return;
+
+                    var proxied = toProxiedUrl(ch.url);
+                    if (!triedProxy && data.type === Hls.ErrorTypes.NETWORK_ERROR && proxied && proxied !== streamUrl) {
+                        triedProxy = true;
+                        showToast('CORS proxy ile deneniyor...');
+                        loadHlsStream(proxied);
+                        return;
+                    }
+
+                    if (state.hls) {
+                        state.hls.destroy();
+                        state.hls = null;
+                    }
+
+                    videoPlayer.pause();
+                    updatePlayPauseButton();
+                    if (window.location.protocol === 'file:' && !getCorsProxyBase() && data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                        showToast('CORS engeli: local_server.py ile açın');
+                    } else {
+                        showToast('Yayın açılamadı. Başka bir kanal deneyin.');
+                    }
+                });
+            }
+
+            loadHlsStream(ch.url);
         } else if (videoPlayer.canPlayType('application/vnd.apple.mpegurl')) {
             videoPlayer.src = ch.url;
 

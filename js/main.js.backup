@@ -20,6 +20,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var IPTV_ORG_URL = 'https://iptv-org.github.io/iptv/index.country.m3u';
 
+    function getCorsProxyBase() {
+        var custom = '';
+        try { custom = localStorage.getItem('iptv_cors_proxy') || ''; } catch (e) {}
+        if (custom) return custom.replace(/\/+$/, '');
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            return window.location.origin + '/api/proxy?url=';
+        }
+        return '';
+    }
+
+    function toProxiedUrl(url) {
+        var base = getCorsProxyBase();
+        if (!base || !url || !/^https?:\/\//i.test(url)) return url;
+        if (url.indexOf('/api/proxy?url=') !== -1) return url;
+        return base + encodeURIComponent(url);
+    }
+
     // Custom D-pad keyboard (not the Tizen IME). Query-string characters
     // (?&=%) must sit on this always-visible punctuation row â€” IPTV playlist
     // URLs almost always look like .../get.php?username=...&password=...
@@ -427,14 +444,38 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function parsePlaylistResult(pl, text) {
+        var parsed = parseM3U(text);
+        if (!parsed.length) throw new Error('No channels found');
+        parsed.forEach(function (ch) { ch.playlistId = pl.id; ch.playlistName = pl.name; });
+        return parsed;
+    }
+
     function fetchPlaylistChannels(pl) {
+        if (window.location.protocol === 'file:' && pl.url === DEFAULT_PLAYLIST.url && window.DEFAULT_PLAYLIST_M3U) {
+            try {
+                return Promise.resolve(parsePlaylistResult(pl, window.DEFAULT_PLAYLIST_M3U));
+            } catch (e) {
+                return Promise.reject(e);
+            }
+        }
         return fetchWithTimeout(pl.url)
             .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+            .catch(function (err) {
+                if (pl.url === DEFAULT_PLAYLIST.url && window.DEFAULT_PLAYLIST_M3U) {
+                    return window.DEFAULT_PLAYLIST_M3U;
+                }
+                var proxied = toProxiedUrl(pl.url);
+                if (proxied && proxied !== pl.url) {
+                    return fetchWithTimeout(proxied).then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.text();
+                    });
+                }
+                throw err;
+            })
             .then(function (text) {
-                var parsed = parseM3U(text);
-                if (!parsed.length) throw new Error('No channels found');
-                parsed.forEach(function (ch) { ch.playlistId = pl.id; ch.playlistName = pl.name; });
-                return parsed;
+                return parsePlaylistResult(pl, text);
             });
     }
 
@@ -1029,38 +1070,61 @@ document.addEventListener('DOMContentLoaded', function () {
         updatePlayPauseButton();
 
         if (Hls.isSupported()) {
-            var hls = new Hls({
-                manifestLoadingMaxRetry: 2,
-                levelLoadingMaxRetry: 2,
-                fragLoadingMaxRetry: 2,
-                manifestLoadingTimeOut: 12000,
-                fragLoadingTimeOut: 20000
-            });
+            var triedProxy = false;
 
-            state.hls = hls;
-            hls.loadSource(ch.url);
-            hls.attachMedia(videoPlayer);
-
-            hls.on(Hls.Events.MANIFEST_PARSED, function () {
-                videoPlayer.play().then(updatePlayPauseButton).catch(function () {
-                    showToast('Yay?n? ba?latmak i?in Oynat butonuna bas?n');
-                });
-            });
-
-            hls.on(Hls.Events.ERROR, function (event, data) {
-                console.error('HLS error:', data);
-
-                if (!data.fatal) return;
-
+            function loadHlsStream(streamUrl) {
                 if (state.hls) {
                     state.hls.destroy();
                     state.hls = null;
                 }
 
-                videoPlayer.pause();
-                updatePlayPauseButton();
-                showToast('Yayın açılamadı. Başka bir kanal deneyin.');
-            });
+                var hls = new Hls({
+                    manifestLoadingMaxRetry: 2,
+                    levelLoadingMaxRetry: 2,
+                    fragLoadingMaxRetry: 2,
+                    manifestLoadingTimeOut: 12000,
+                    fragLoadingTimeOut: 20000
+                });
+
+                state.hls = hls;
+                hls.loadSource(streamUrl);
+                hls.attachMedia(videoPlayer);
+
+                hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                    videoPlayer.play().then(updatePlayPauseButton).catch(function () {
+                        showToast('Yayını başlatmak için Oynat butonuna basın');
+                    });
+                });
+
+                hls.on(Hls.Events.ERROR, function (event, data) {
+                    console.error('HLS error:', data);
+
+                    if (!data.fatal) return;
+
+                    var proxied = toProxiedUrl(ch.url);
+                    if (!triedProxy && data.type === Hls.ErrorTypes.NETWORK_ERROR && proxied && proxied !== streamUrl) {
+                        triedProxy = true;
+                        showToast('CORS proxy ile deneniyor...');
+                        loadHlsStream(proxied);
+                        return;
+                    }
+
+                    if (state.hls) {
+                        state.hls.destroy();
+                        state.hls = null;
+                    }
+
+                    videoPlayer.pause();
+                    updatePlayPauseButton();
+                    if (window.location.protocol === 'file:' && !getCorsProxyBase() && data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                        showToast('CORS engeli: local_server.py ile açın');
+                    } else {
+                        showToast('Yayın açılamadı. Başka bir kanal deneyin.');
+                    }
+                });
+            }
+
+            loadHlsStream(ch.url);
         } else if (videoPlayer.canPlayType('application/vnd.apple.mpegurl')) {
             videoPlayer.src = ch.url;
 
@@ -1134,84 +1198,6 @@ document.getElementById('favoriteBtn').addEventListener('click', function (event
 
 
 
-var channelPanelOpen = false;
-var channelPanelIndex = 0;
-
-function renderChannelPanel() {
-    var list = document.getElementById('channelPanelList');
-    var channels = state.channels || [];
-    list.innerHTML = '';
-
-    channels.forEach(function (ch, index) {
-        var item = document.createElement('button');
-        item.className = 'channel-panel-item';
-        item.textContent = ch.name || '?simsiz kanal';
-
-        if (state.nowPlaying && ch.url === state.nowPlaying.url) {
-            item.classList.add('current');
-        }
-        if (index === channelPanelIndex) item.classList.add('selected');
-
-        item.addEventListener('click', function () {
-            channelPanelIndex = index;
-            closeChannelPanel();
-            playChannel(ch, 'all');
-        });
-
-        list.appendChild(item);
-    });
-
-    var selected = list.children[channelPanelIndex];
-    if (selected) selected.scrollIntoView({ block: 'nearest' });
-}
-
-function openChannelPanel() {
-    var channels = state.channels || [];
-    if (!channels.length) {
-        showToast('Hen?z kanal y?klenmedi');
-        return;
-    }
-
-    channelPanelIndex = Math.max(0, channels.findIndex(function (ch) {
-        return state.nowPlaying && ch.url === state.nowPlaying.url;
-    }));
-
-    renderChannelPanel();
-    channelPanelOpen = true;
-
-    var panel = document.getElementById('channelPanel');
-    panel.classList.add('open');
-    panel.setAttribute('aria-hidden', 'false');
-
-    document.getElementById('playerOverlay').classList.remove('visible');
-    if (state.overlayTimeoutId) clearTimeout(state.overlayTimeoutId);
-}
-
-function closeChannelPanel() {
-    channelPanelOpen = false;
-    var panel = document.getElementById('channelPanel');
-    panel.classList.remove('open');
-    panel.setAttribute('aria-hidden', 'true');
-}
-
-function moveChannelPanel(delta) {
-    var channels = state.channels || [];
-    if (!channels.length) return;
-
-    channelPanelIndex = (channelPanelIndex + delta + channels.length) % channels.length;
-    renderChannelPanel();
-}
-
-function selectPanelChannel() {
-    var channels = state.channels || [];
-    var ch = channels[channelPanelIndex];
-    if (!ch) return;
-
-    closeChannelPanel();
-    playChannel(ch, 'all');
-}
-
-
 var tvPanelIndex = 0;
 
 
@@ -1220,6 +1206,7 @@ function renderChannelSidePanel() {
     if (!container) return;
 
     var channels = state.channels || [];
+    console.log('[TV PANEL] Kanal sayisi:', channels.length, 'Ilk kanal:', channels[0]);
     container.innerHTML = '';
 
     if (!channels.length) {
@@ -1353,7 +1340,7 @@ function showOverlay() {
     if (state.overlayTimeoutId) clearTimeout(state.overlayTimeoutId);
 
     state.overlayTimeoutId = setTimeout(function () {
-        if (!channelPanelOpen) overlay.classList.remove('visible');
+        if (!document.getElementById('channelSidePanel') || !document.getElementById('channelSidePanel').classList.contains('open')) overlay.classList.remove('visible');
     }, OVERLAY_HIDE_MS);
 }
 
@@ -1383,7 +1370,7 @@ function showOverlay() {
     function handleBack() {
         if (!document.getElementById('confirmModal').hidden) { hideConfirm(); return; }
         if (document.getElementById('screen-player').classList.contains('active')) {
-            if (channelPanelOpen) { closeChannelPanel(); return; }
+            if (document.getElementById('channelSidePanel') && document.getElementById('channelSidePanel').classList.contains('open')) { closeChannelPanel(); return; }
             exitPlayerToGrid();
             return;
         }
@@ -1456,16 +1443,9 @@ function showOverlay() {
             return;
         }
 
-        if (channelPanelOpen) {
-            event.preventDefault();
-            event.stopPropagation();
+        var sidePanel = document.getElementById('channelSidePanel');
+        if (sidePanel && sidePanel.classList.contains('open')) return;
 
-            if (key === KEYCODE.UP) moveChannelPanel(-1);
-            else if (key === KEYCODE.DOWN) moveChannelPanel(1);
-            else if (key === KEYCODE.ENTER) selectPanelChannel();
-            else if (key === KEYCODE.BACK || key === KEYCODE.LEFT) closeChannelPanel();
-            return;
-        }
 
         switch (key) {
             case KEYCODE.ENTER:
